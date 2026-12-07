@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance+ | Categorias</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+</head>
+
+<body class="pagina-orcamentos pagina-categorias">
+
+    <div class="container-orcamentos">
+
+        <div class="marca-finance">
+
+            <div class="marca-barras">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+
+            <h1>Finance+</h1>
+
+        </div>
+
+        <div class="titulo-painel">
+            <h2>Minhas categorias</h2>
+            <p>Organize suas receitas e despesas de forma personalizada.</p>
+        </div>
+
+        <nav class="finance-navegacao">
+            <a href="/">Início</a>
+            <a href="/categorias" class="finance-ativo">Categorias</a>
+            <a href="/orcamentos">Orçamentos</a>
+        </nav>
+
+        <section class="painel-branco">
+
+            <h2>Nova categoria</h2>
+
+            <p class="finance-subtitulo">
+                Crie categorias para organizar suas movimentações.
+            </p>
+
+            <form action="/categorias/cadastrar" method="post">
+
+                <div class="campo-finance">
+
+                    <label for="nome">Nome da categoria</label>
+
+                    <input type="text"
+                           id="nome"
+                           name="nome"
+                           placeholder="Ex: Investimentos"
+                           required>
+
+                </div>
+
+                <div class="campo-finance">
+
+                    <label for="descricao">Descrição</label>
+
+                    <input type="text"
+                           id="descricao"
+                           name="descricao"
+                           placeholder="Descreva a finalidade da categoria">
+
+                </div>
+
+                <button type="submit" class="finance-btn-principal">
+                    + Cadastrar categoria
+                </button>
+
+            </form>
+
+        </section>
+
+        <h2 class="titulo-lista-orcamentos">
+            Categorias cadastradas
+        </h2>
+
+        {% if erro %}
+
+            <div class="finance-alerta" role="alert">
+                {{ erro }}
+            </div>
+
+        {% endif %}
+
+        <section class="painel-branco painel-categorias">
+
+            <div class="categorias-tabela">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Categoria</th>
+                            <th>Descrição</th>
+                            <th>Tipo</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for c in categorias %}
+
+                        <tr>
+
+                            {% if c.usuario_id == usuario.id %}
+
+                                <td>
+
+                                    <input type="text"
+                                           name="nome"
+                                           value="{{ c.nome }}"
+                                           form="editar-{{ c.id }}"
+                                           aria-label="Nome da categoria"
+                                           required>
+
+                                </td>
+
+                                <td>
+
+                                    <input type="text"
+                                           name="descricao"
+                                           value="{{ c.descricao }}"
+                                           form="editar-{{ c.id }}"
+                                           aria-label="Descrição da categoria">
+
+                                </td>
+
+                                <td>
+
+                                    <span class="categoria-tipo categoria-personalizada">
+                                        Personalizada
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <div class="categoria-acoes">
+
+                                        <form id="editar-{{ c.id }}"
+                                              action="/categorias/editar/{{ c.id }}"
+                                              method="post">
+
+                                            <button type="submit"
+                                                    class="finance-btn-secundario">
+                                                Salvar
+                                            </button>
+
+                                        </form>
+
+                                        <form action="/categorias/excluir/{{ c.id }}"
+                                              method="post"
+                                              onsubmit="return confirm('Deseja excluir esta categoria?')">
+
+                                            <button type="submit"
+                                                    class="finance-btn-excluir">
+                                                Excluir
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </td>
+
+                            {% else %}
+
+                                <td>
+
+                                    <div class="categoria-nome">
+
+                                        <span class="categoria-icone">
+                                            <svg width="18" height="18"
+                                                 viewBox="0 0 24 24"
+                                                 fill="none"
+                                                 stroke="currentColor"
+                                                 stroke-width="2"
+                                                 stroke-linecap="round"
+                                                 stroke-linejoin="round"
+                                                 aria-hidden="true">
+
+                                                <path d="M20 13L13 20L3 10V3H10L20 13Z"/>
+                                                <circle cx="7.5" cy="7.5" r="1"/>
+
+                                            </svg>
+                                        </span>
+
+                                        <strong>{{ c.nome }}</strong>
+
+                                    </div>
+
+                                </td>
+
+                                <td>{{ c.descricao }}</td>
+
+                                <td>
+
+                                    <span class="categoria-tipo categoria-padrao">
+                                        Padrão
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <span class="categoria-protegida">
+
+                                        <svg width="15" height="15"
+                                             viewBox="0 0 24 24"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             stroke-width="2"
+                                             stroke-linecap="round"
+                                             stroke-linejoin="round"
+                                             aria-hidden="true">
+
+                                            <rect x="3" y="11"
+                                                  width="18" height="11"
+                                                  rx="2"/>
+
+                                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+
+                                        </svg>
+
+                                        Protegida
+
+                                    </span>
+
+                                </td>
+
+                            {% endif %}
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="4" class="categorias-vazio">
+                                Nenhuma categoria cadastrada.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="categoria-informacao">
+
+                <strong>Sobre as categorias</strong>
+
+                <p>
+                    As categorias padrão fazem parte do sistema.
+                    Você pode criar, editar e excluir suas próprias
+                    categorias.
+                </p>
+
+            </div>
+
+        </section>
+
+        <a href="/" class="finance-link-voltar">
+            ← Voltar ao painel principal
+        </a>
+
+        <footer class="categorias-rodape">
+            Finance+ | Controle Financeiro Pessoal
+        </footer>
+
+    </div>
+
+</body>
+</html>

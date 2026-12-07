@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance+ | Login</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+</head>
+
+<body>
+
+    <div class="auth-layout">
+
+        <!-- Painel esquerdo -->
+
+        <aside class="auth-banner">
+
+            <div class="brand">
+                <div class="brand-icon">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+                <h1>Finance+</h1>
+            </div>
+
+            <h2>
+                Organize suas finanças em um só lugar.
+            </h2>
+
+            <div class="banner-line"></div>
+
+            <!-- Ilustração financeira -->
+
+            <svg class="finance-illustration"
+                 viewBox="0 0 420 320"
+                 aria-hidden="true">
+
+                <defs>
+                    <linearGradient id="blueGradient"
+                                    x1="0" y1="0"
+                                    x2="0" y2="1">
+                        <stop offset="0%" stop-color="#60a5fa"/>
+                        <stop offset="100%" stop-color="#0866f5"/>
+                    </linearGradient>
+                </defs>
+
+                <ellipse cx="210" cy="170"
+                         rx="195" ry="145"
+                         fill="#174a9c" opacity="0.35"/>
+
+                <ellipse cx="210" cy="295"
+                         rx="190" ry="16"
+                         fill="#174a9c" opacity="0.5"/>
+
+                <rect x="45" y="200" width="55"
+                      height="90" rx="8"
+                      fill="url(#blueGradient)"/>
+
+                <rect x="115" y="165" width="55"
+                      height="125" rx="8"
+                      fill="url(#blueGradient)"/>
+
+                <rect x="185" y="125" width="55"
+                      height="165" rx="8"
+                      fill="url(#blueGradient)"/>
+
+                <rect x="255" y="75" width="55"
+                      height="215" rx="8"
+                      fill="url(#blueGradient)"/>
+
+                <path d="M55 155 Q190 130 290 35"
+                      fill="none"
+                      stroke="white"
+                      stroke-width="7"
+                      stroke-linecap="round"/>
+
+                <path d="M262 37 L290 35 L287 64"
+                      fill="none"
+                      stroke="white"
+                      stroke-width="7"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"/>
+
+                <circle cx="320" cy="245" r="53"
+                        fill="#60a5fa"
+                        stroke="#bfdbfe"
+                        stroke-width="7"/>
+
+                <circle cx="320" cy="245" r="40"
+                        fill="#0866f5"/>
+
+                <text x="320" y="258"
+                      text-anchor="middle"
+                      font-size="32"
+                      font-weight="bold"
+                      fill="white">R$</text>
+
+            </svg>
+
+        </aside>
+
+        <!-- Painel direito -->
+
+        <main class="auth-content">
+
+            <h1 class="auth-title">
+                Bem-vindo ao Finance+
+            </h1>
+
+            <p class="auth-subtitle">
+                Entre na sua conta para continuar.
+            </p>
+
+            <div class="auth-card">
+
+                <form action="/login" method="post">
+
+                    <label for="email">E-mail</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Digite seu e-mail"
+                        value="{{ email | default('') }}"
+                        autocomplete="email"
+                        required
+                    >
+
+                    <label for="senha">Senha</label>
+
+                    <div class="password-field">
+
+                        <input
+                            type="password"
+                            id="senha"
+                            name="senha"
+                            placeholder="Digite sua senha"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            onclick="alternarSenha()"
+                            aria-label="Mostrar senha"
+                            aria-pressed="false"
+                            id="botao-senha"
+                        >
+                            <svg width="22" height="22"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="2"
+                                 aria-hidden="true">
+
+                                <path d="M2 12s3.5-7 10-7
+                                         10 7 10 7
+                                         -3.5 7-10 7
+                                         -10-7-10-7z"/>
+
+                                <circle cx="12" cy="12" r="3"/>
+
+                            </svg>
+                        </button>
+
+                    </div>
+
+                    {% if erro %}
+                        <div class="erro" role="alert">
+                            {{ erro }}
+                        </div>
+                    {% endif %}
+
+                    <button type="submit" class="btn-login">
+                        Entrar
+                    </button>
+
+                </form>
+
+                <div class="auth-divider">
+                    <span>ou</span>
+                </div>
+
+                <p class="auth-footer">
+                    Ainda não tem uma conta?
+                    <a href="/cadastro">Criar conta</a>
+                </p>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script>
+        function alternarSenha() {
+            const senha = document.getElementById("senha");
+            const botao = document.getElementById("botao-senha");
+
+            const mostrar = senha.type === "password";
+
+            senha.type = mostrar ? "text" : "password";
+
+            botao.setAttribute(
+                "aria-label",
+                mostrar ? "Ocultar senha" : "Mostrar senha"
+            );
+
+            botao.setAttribute("aria-pressed", String(mostrar));
+        }
+    </script>
+
+</body>
+</html>

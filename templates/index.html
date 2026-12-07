@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Finance+ | Dashboard</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+
+    <!-- Biblioteca de gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+    <!-- Biblioteca de ícones -->
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+</head>
+
+<body class="dashboard-page">
+
+    {% macro moeda(valor) -%}
+        R$ {{ "{:,.2f}".format(valor)
+            .replace(",", "X")
+            .replace(".", ",")
+            .replace("X", ".") }}
+    {%- endmacro %}
+
+
+    <!-- ==========================================
+         MENU LATERAL
+    ========================================== -->
+
+    <aside class="sidebar">
+
+        <div class="brand sidebar-brand">
+
+            <div class="brand-icon">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+
+            <h1>Finance+</h1>
+
+        </div>
+
+        <nav>
+
+            <a href="/" class="ativo">
+                <i data-lucide="house"></i>
+                Visão geral
+            </a>
+
+            <a href="#movimentacoes">
+                <i data-lucide="arrow-left-right"></i>
+                Movimentações
+            </a>
+
+            <a href="/categorias">
+                <i data-lucide="tags"></i>
+                Categorias
+            </a>
+
+            <a href="/orcamentos">
+                <i data-lucide="wallet"></i>
+                Orçamentos
+            </a>
+
+            <a href="/relatorios">
+                <i data-lucide="chart-no-axes-column"></i>
+                Relatórios
+            </a>
+
+        </nav>
+
+        <form action="/logout"
+              method="post"
+              class="logout">
+
+            <button type="submit" class="btn-sair">
+                <i data-lucide="log-out"></i>
+                Sair
+            </button>
+
+        </form>
+
+    </aside>
+
+
+    <!-- ==========================================
+         CONTEÚDO PRINCIPAL
+    ========================================== -->
+
+    <main class="conteudo-principal">
+
+        <!-- Cabeçalho -->
+
+        <div class="dashboard-topo">
+
+            <div>
+
+                <h1>Olá, {{ usuario.nome }}! 👋</h1>
+
+                <p>
+                    Aqui está um resumo das suas finanças.
+                </p>
+
+            </div>
+
+            <div class="avatar">
+                {{ usuario.nome[0]|upper }}
+            </div>
+
+        </div>
+
+
+        <!-- ==========================================
+             CARDS FINANCEIROS
+        ========================================== -->
+
+        <section class="dashboard">
+
+            <div class="card card-financeiro card-saldo">
+
+                <div class="card-icon">
+                    <i data-lucide="wallet"></i>
+                </div>
+
+                <div>
+                    <h3>Saldo atual</h3>
+                    <p>{{ moeda(saldo) }}</p>
+                </div>
+
+            </div>
+
+            <div class="card card-financeiro card-receita">
+
+                <div class="card-icon">
+                    <i data-lucide="trending-up"></i>
+                </div>
+
+                <div>
+                    <h3>Receitas</h3>
+                    <p>{{ moeda(receitas) }}</p>
+                </div>
+
+            </div>
+
+            <div class="card card-financeiro card-despesa">
+
+                <div class="card-icon">
+                    <i data-lucide="trending-down"></i>
+                </div>
+
+                <div>
+                    <h3>Despesas</h3>
+                    <p>{{ moeda(despesas) }}</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==========================================
+             GRÁFICO E RESUMO MENSAL
+        ========================================== -->
+
+        <section class="painel-financeiro" id="relatorios">
+
+            <div class="card grafico-card">
+
+                <div class="grafico-topo">
+
+                    <div>
+
+                        <h2 class="titulo-secao">
+                            <i data-lucide="chart-no-axes-column"></i>
+                            Receitas e despesas
+                        </h2>
+
+                        <p class="texto-secundario">
+                            Movimentações de {{ ano_selecionado }}
+                        </p>
+
+                    </div>
+
+                    <!-- Seletor de ano -->
+
+                    <form action="/"
+                          method="get"
+                          class="grafico-filtro-ano">
+
+                        <label for="ano">Ano:</label>
+
+                        <select name="ano"
+                                id="ano"
+                                onchange="this.form.submit()">
+
+                            {% for ano in anos_disponiveis %}
+
+                                <option value="{{ ano }}"
+                                    {% if ano == ano_selecionado %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ ano }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </form>
+
+                </div>
+
+                <!-- Gráfico financeiro -->
+
+                <div class="grafico-container">
+                    <canvas id="graficoFinanceiro"></canvas>
+                </div>
+
+                <p id="grafico-erro" hidden>
+                    Não foi possível carregar o gráfico.
+                </p>
+
+                <!-- Totais do ano selecionado -->
+
+                <div class="grafico-totais-ano">
+
+                    <div>
+
+                        <span>Receitas do ano</span>
+
+                        <strong class="receita">
+                            {{ moeda(receitas_ano) }}
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Despesas do ano</span>
+
+                        <strong class="despesa">
+                            {{ moeda(despesas_ano) }}
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Saldo do ano</span>
+
+                        <strong class="{{ 'receita' if saldo_ano >= 0 else 'despesa' }}">
+                            {{ moeda(saldo_ano) }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Resumo mensal -->
+
+            <div class="card resumo-card">
+
+                <h2 class="titulo-secao">
+                    <i data-lucide="calendar-days"></i>
+                    Resumo mensal
+                </h2>
+
+                <p class="texto-secundario">
+                    {{ mes_atual }}/{{ hoje.year }}
+                </p>
+
+                <div class="resumo-linha">
+
+                    <span>Total de receitas</span>
+
+                    <strong class="receita">
+                        {{ moeda(receitas_mes) }}
+                    </strong>
+
+                </div>
+
+                <div class="resumo-linha">
+
+                    <span>Total de despesas</span>
+
+                    <strong class="despesa">
+                        {{ moeda(despesas_mes) }}
+                    </strong>
+
+                </div>
+
+                <div class="resumo-linha resumo-total">
+
+                    <strong>Saldo do mês</strong>
+
+                    <strong class="{{ 'receita' if saldo_mes >= 0 else 'despesa' }}">
+                        {{ moeda(saldo_mes) }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==========================================
+             MOVIMENTAÇÕES
+        ========================================== -->
+
+        <section class="card historico" id="movimentacoes">
+
+            <div class="secao-topo">
+
+                <h2 class="titulo-secao">
+                    <i data-lucide="arrow-left-right"></i>
+                    Movimentações
+                </h2>
+
+                <button type="button"
+                        class="btn-nova"
+                        onclick="abrirFormulario()">
+
+                    <i data-lucide="plus"></i>
+                    Nova movimentação
+
+                </button>
+
+            </div>
+
+            <div class="tabela-container">
+
+                <table class="tabela-financeira">
+
+                    <thead>
+
+                        <tr>
+                            <th>Data</th>
+                            <th>Descrição</th>
+                            <th>Categoria</th>
+                            <th>Tipo</th>
+                            <th>Valor</th>
+                            <th>Ações</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for m in movimentacoes %}
+
+                        <tr>
+
+                            <td>
+                                {{ m.data.strftime("%d/%m/%Y") }}
+                            </td>
+
+                            <td>{{ m.descricao }}</td>
+
+                            <td>
+                                {{ nomes_categorias.get(
+                                    m.categoria_id,
+                                    "Sem categoria"
+                                ) }}
+                            </td>
+
+                            <td>
+
+                                <span class="tipo-badge tipo-{{ m.tipo }}">
+                                    {{ m.tipo|capitalize }}
+                                </span>
+
+                            </td>
+
+                            <td class="valor-tabela {{ m.tipo }}">
+                                {{ moeda(m.valor) }}
+                            </td>
+
+                            <td>
+
+                                <div class="acoes-tabela">
+
+                                    <a href="/editar/{{ m.id }}"
+                                       class="acao-editar"
+                                       title="Editar"
+                                       aria-label="Editar movimentação">
+
+                                        <i data-lucide="pencil"></i>
+                                        Editar
+
+                                    </a>
+
+                                    <form action="/excluir/{{ m.id }}"
+                                          method="post"
+                                          onsubmit="return confirm('Deseja excluir esta movimentação?')">
+
+                                        <button type="submit"
+                                                class="acao-excluir"
+                                                title="Excluir">
+
+                                            <i data-lucide="trash-2"></i>
+                                            Excluir
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="6" class="tabela-vazia">
+                                Nenhuma movimentação cadastrada.
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer class="dashboard-footer">
+            Finance+ | Controle Financeiro Pessoal
+        </footer>
+
+    </main>
+
+
+    <!-- ==========================================
+         JANELA DE NOVA MOVIMENTAÇÃO
+    ========================================== -->
+
+    <dialog id="modalMovimentacao" class="modal">
+
+        <div class="modal-topo">
+
+            <h2>Nova movimentação</h2>
+
+            <button type="button"
+                    class="modal-fechar"
+                    onclick="fecharFormulario()"
+                    aria-label="Fechar">
+
+                <i data-lucide="x"></i>
+                ×
+
+            </button>
+
+        </div>
+
+        <p class="texto-secundario">
+            Registre uma nova receita ou despesa.
+        </p>
+
+        <form action="/cadastrar" method="post">
+
+            <label for="descricao">Descrição</label>
+
+            <input type="text"
+                   id="descricao"
+                   name="descricao"
+                   placeholder="Ex: Compra no mercado"
+                   required>
+
+            <div class="form-grid">
+
+                <div>
+
+                    <label for="valor">Valor (R$)</label>
+
+                    <input type="number"
+                           id="valor"
+                           name="valor"
+                           step="0.01"
+                           min="0.01"
+                           placeholder="0,00"
+                           required>
+
+                </div>
+
+                <div>
+
+                    <label for="data">Data</label>
+
+                    <input type="date"
+                           id="data"
+                           name="data"
+                           value="{{ hoje.isoformat() }}"
+                           required>
+
+                </div>
+
+                <div>
+
+                    <label for="tipo">Tipo</label>
+
+                    <select id="tipo" name="tipo" required>
+
+                        <option value="">Selecione</option>
+                        <option value="receita">Receita</option>
+                        <option value="despesa">Despesa</option>
+
+                    </select>
+
+                </div>
+
+                <div>
+
+                    <label for="categoria">Categoria</label>
+
+                    <select id="categoria" name="categoria_id">
+
+                        <option value="">Sem categoria</option>
+
+                        {% for c in categorias %}
+
+                            <option value="{{ c.id }}">
+                                {{ c.nome }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <div class="modal-acoes">
+
+                <button type="button"
+                        class="btn-secundario"
+                        onclick="fecharFormulario()">
+
+                    Cancelar
+
+                </button>
+
+                <button type="submit">
+                    Salvar movimentação
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+
+    <!-- ==========================================
+         JAVASCRIPT
+    ========================================== -->
+
+    <script>
+
+        function abrirFormulario() {
+            document.getElementById(
+                "modalMovimentacao"
+            ).showModal();
+        }
+
+        function fecharFormulario() {
+            document.getElementById(
+                "modalMovimentacao"
+            ).close();
+        }
+
+        // Carregar ícones
+
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+
+        // Dados do gráfico financeiro
+
+        const meses = {{ meses | tojson }};
+
+        const receitas = {{ grafico_receitas | tojson }};
+
+        const despesas = {{ grafico_despesas | tojson }};
+
+        // Criar gráfico financeiro
+
+        if (window.Chart) {
+
+            new Chart(
+                document.getElementById("graficoFinanceiro"),
+                {
+                    type: "bar",
+
+                    data: {
+
+                        labels: meses,
+
+                        datasets: [
+                            {
+                                label: "Receitas",
+                                data: receitas,
+                                backgroundColor: "#42b875",
+                                borderRadius: 5
+                            },
+                            {
+                                label: "Despesas",
+                                data: despesas,
+                                backgroundColor: "#f36b6b",
+                                borderRadius: 5
+                            }
+                        ]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+                        maintainAspectRatio: false,
+
+                        plugins: {
+
+                            legend: {
+                                position: "top",
+                                align: "end"
+                            },
+
+                            tooltip: {
+
+                                callbacks: {
+
+                                    label: function(context) {
+
+                                        return context.dataset.label
+                                            + ": "
+                                            + context.parsed.y.toLocaleString(
+                                                "pt-BR",
+                                                {
+                                                    style: "currency",
+                                                    currency: "BRL"
+                                                }
+                                            );
+
+                                    }
+
+                                }
+
+                            }
+
+                        },
+
+                        scales: {
+
+                            y: {
+
+                                beginAtZero: true,
+
+                                ticks: {
+
+                                    callback: function(valor) {
+
+                                        return valor.toLocaleString(
+                                            "pt-BR",
+                                            {
+                                                style: "currency",
+                                                currency: "BRL",
+                                                maximumFractionDigits: 0
+                                            }
+                                        );
+
+                                    }
+
+                                }
+
+                            },
+
+                            x: {
+
+                                grid: {
+                                    display: false
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                }
+            );
+
+        } else {
+
+            document.getElementById(
+                "grafico-erro"
+            ).hidden = false;
+
+        }
+
+    </script>
+
+</body>
+</html>

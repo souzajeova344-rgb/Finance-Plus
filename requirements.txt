@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+sqlalchemy
+sqlmodel
+jinja2
+python-multipart
+pwdlib[argon2]  # biblioteca Python pwdlib com suporte ao algoritmo de hash de senhas Argon2 
+itsdangerous #biblioteca de sessão

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Finance+ | Relatórios</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+</head>
+
+<body class="dashboard-page">
+
+    {% macro moeda(valor) -%}
+        R$ {{ "{:,.2f}".format(valor)
+            .replace(",", "X")
+            .replace(".", ",")
+            .replace("X", ".") }}
+    {%- endmacro %}
+
+    <aside class="sidebar">
+
+        <div class="brand sidebar-brand">
+
+            <div class="brand-icon">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+
+            <h1>Finance+</h1>
+
+        </div>
+
+        <nav>
+
+            <a href="/">
+                <i data-lucide="house"></i>
+                Visão geral
+            </a>
+
+            <a href="/#movimentacoes">
+                <i data-lucide="arrow-left-right"></i>
+                Movimentações
+            </a>
+
+            <a href="/categorias">
+                <i data-lucide="tags"></i>
+                Categorias
+            </a>
+
+            <a href="/orcamentos">
+                <i data-lucide="wallet"></i>
+                Orçamentos
+            </a>
+
+            <a href="/relatorios" class="ativo">
+                <i data-lucide="chart-no-axes-column"></i>
+                Relatórios
+            </a>
+
+        </nav>
+
+        <form action="/logout" method="post" class="logout">
+
+            <button type="submit" class="btn-sair">
+                <i data-lucide="log-out"></i>
+                Sair
+            </button>
+
+        </form>
+
+    </aside>
+
+    <main class="conteudo-principal relatorios-page">
+
+        <div class="dashboard-topo">
+
+            <div>
+                <h1>Relatórios financeiros</h1>
+                <p>Analise suas receitas e despesas por período.</p>
+            </div>
+
+            <div class="avatar">
+                {{ usuario.nome[0]|upper }}
+            </div>
+
+        </div>
+
+        <!-- FILTROS -->
+
+        <section class="card relatorio-filtros">
+
+            <h2 class="titulo-secao">
+                <i data-lucide="filter"></i>
+                Filtrar relatório
+            </h2>
+
+            <form action="/relatorios" method="get">
+
+                <div class="filtros-grid">
+
+                    <div>
+                        <label for="mes">Mês</label>
+
+                        <select name="mes" id="mes">
+
+                            <option value="0"
+                                {{ 'selected' if mes == 0 }}>
+                                Todos os meses
+                            </option>
+
+                            {% for nome in meses %}
+
+                                <option value="{{ loop.index }}"
+                                    {{ 'selected' if mes == loop.index }}>
+                                    {{ nome }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="ano">Ano</label>
+
+                        <input type="number"
+                               name="ano"
+                               id="ano"
+                               value="{{ ano }}"
+                               min="1900"
+                               max="9999"
+                               required>
+                    </div>
+
+                    <div>
+                        <label for="categoria_id">Categoria</label>
+
+                        <select name="categoria_id" id="categoria_id">
+
+                            <option value="0"
+                                {{ 'selected' if categoria_id == 0 }}>
+                                Todas
+                            </option>
+
+                            <option value="-1"
+                                {{ 'selected' if categoria_id == -1 }}>
+                                Sem categoria
+                            </option>
+
+                            {% for c in categorias %}
+
+                                <option value="{{ c.id }}"
+                                    {{ 'selected' if categoria_id == c.id }}>
+                                    {{ c.nome }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="tipo">Tipo</label>
+
+                        <select name="tipo" id="tipo">
+
+                            <option value="todos"
+                                {{ 'selected' if tipo == 'todos' }}>
+                                Todos
+                            </option>
+
+                            <option value="receita"
+                                {{ 'selected' if tipo == 'receita' }}>
+                                Receitas
+                            </option>
+
+                            <option value="despesa"
+                                {{ 'selected' if tipo == 'despesa' }}>
+                                Despesas
+                            </option>
+
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="filtros-acoes">
+
+                    <button type="submit">
+                        <i data-lucide="filter"></i>
+                        Aplicar filtros
+                    </button>
+
+                    <a href="/relatorios" class="btn-limpar">
+                        Limpar filtros
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- CARDS FINANCEIROS -->
+
+        <section class="dashboard">
+
+            <div class="card card-financeiro card-saldo">
+
+                <div class="card-icon">
+                    <i data-lucide="wallet"></i>
+                </div>
+
+                <div>
+                    <h3>Saldo do relatório</h3>
+                    <p>{{ moeda(saldo) }}</p>
+                </div>
+
+            </div>
+
+            <div class="card card-financeiro card-receita">
+
+                <div class="card-icon">
+                    <i data-lucide="trending-up"></i>
+                </div>
+
+                <div>
+                    <h3>Receitas</h3>
+                    <p>{{ moeda(receitas) }}</p>
+                </div>
+
+            </div>
+
+            <div class="card card-financeiro card-despesa">
+
+                <div class="card-icon">
+                    <i data-lucide="trending-down"></i>
+                </div>
+
+                <div>
+                    <h3>Despesas</h3>
+                    <p>{{ moeda(despesas) }}</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- GRÁFICO DE DESPESAS -->
+
+        <section class="card relatorio-grafico">
+
+            <h2 class="titulo-secao">
+                <i data-lucide="chart-pie"></i>
+                Despesas por categoria
+            </h2>
+
+            <p class="texto-secundario">
+                Distribuição dos gastos no período selecionado.
+            </p>
+
+            {% if grafico_valores %}
+
+                <div class="grafico-rosca">
+                    <canvas id="graficoCategorias"></canvas>
+                </div>
+
+                <p id="grafico-erro" hidden>
+                    Não foi possível carregar o gráfico.
+                </p>
+
+            {% else %}
+
+                <div class="relatorio-vazio">
+                    <i data-lucide="chart-pie"></i>
+                    <p>Nenhuma despesa encontrada para os filtros selecionados.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <!-- TABELA DO RELATÓRIO -->
+
+        <section class="card historico">
+
+            <div class="secao-topo">
+
+                <h2 class="titulo-secao">
+                    <i data-lucide="list"></i>
+                    Movimentações do período
+                </h2>
+
+                <a class="btn-exportar"
+                   href="/relatorios/exportar?mes={{ mes }}&amp;ano={{ ano }}&amp;categoria_id={{ categoria_id }}&amp;tipo={{ tipo }}">
+
+                    <i data-lucide="download"></i>
+                    Exportar CSV
+
+                </a>
+
+            </div>
+
+            <p class="texto-secundario">
+                {{ movimentacoes|length }} movimentação(ões) encontrada(s).
+            </p>
+
+            <div class="tabela-container">
+
+                <table class="tabela-financeira">
+
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Descrição</th>
+                            <th>Categoria</th>
+                            <th>Tipo</th>
+                            <th>Valor</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for m in movimentacoes %}
+
+                        <tr>
+
+                            <td>
+                                {{ m.data.strftime("%d/%m/%Y") }}
+                            </td>
+
+                            <td>{{ m.descricao }}</td>
+
+                            <td>
+                                {{ nomes_categorias.get(
+                                    m.categoria_id,
+                                    "Sem categoria"
+                                ) }}
+                            </td>
+
+                            <td>
+                                <span class="tipo-badge tipo-{{ m.tipo }}">
+                                    {{ m.tipo|capitalize }}
+                                </span>
+                            </td>
+
+                            <td class="valor-tabela {{ m.tipo }}">
+                                {{ moeda(m.valor) }}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5" class="tabela-vazia">
+                                Nenhuma movimentação encontrada.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer class="dashboard-footer">
+            Finance+ | Controle Financeiro Pessoal
+        </footer>
+
+    </main>
+
+    <script>
+
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+
+        const categorias = {{ grafico_categorias | tojson }};
+        const valores = {{ grafico_valores | tojson }};
+
+        const canvas = document.getElementById("graficoCategorias");
+
+        if (canvas && window.Chart) {
+
+            new Chart(canvas, {
+
+                type: "doughnut",
+
+                data: {
+
+                    labels: categorias,
+
+                    datasets: [{
+                        data: valores,
+
+                        backgroundColor: [
+                            "#0866f5",
+                            "#42b875",
+                            "#f36b6b",
+                            "#f59e0b",
+                            "#8b5cf6",
+                            "#06b6d4",
+                            "#ec4899",
+                            "#64748b"
+                        ],
+
+                        borderColor: "#ffffff",
+                        borderWidth: 3,
+                        hoverOffset: 8
+                    }]
+
+                },
+
+                options: {
+
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: "65%",
+
+                    plugins: {
+
+                        legend: {
+                            position: "bottom"
+                        },
+
+                        tooltip: {
+                            callbacks: {
+
+                                label: function(context) {
+
+                                    const total = valores.reduce(
+                                        (a, b) => a + b, 0
+                                    );
+
+                                    const percentual = total > 0
+                                        ? context.raw / total * 100
+                                        : 0;
+
+                                    return context.label + ": " +
+                                        context.raw.toLocaleString(
+                                            "pt-BR",
+                                            {
+                                                style: "currency",
+                                                currency: "BRL"
+                                            }
+                                        ) +
+                                        " (" + percentual.toFixed(1) + "%)";
+                                }
+
+                            }
+                        }
+
+                    }
+
+                }
+
+            });
+
+        } else if (canvas) {
+
+            document.getElementById("grafico-erro").hidden = false;
+
+        }
+
+    </script>
+
+</body>
+</html>

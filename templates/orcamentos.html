@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance+ | Orçamentos</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+</head>
+
+<body class="pagina-orcamentos">
+
+    <div class="container-orcamentos">
+
+        <div class="marca-finance">
+            <div class="marca-barras">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <h1>Finance+</h1>
+        </div>
+
+        <div class="titulo-painel">
+            <h2>Meus orçamentos</h2>
+            <p>Planeje seus gastos e acompanhe seus limites, {{ usuario.nome }}.</p>
+        </div>
+
+        <nav class="finance-navegacao">
+            <a href="/">Início</a>
+            <a href="/categorias">Categorias</a>
+            <a href="/orcamentos" class="finance-ativo">Orçamentos</a>
+        </nav>
+
+        <section class="painel-branco">
+
+            <h2>Novo orçamento</h2>
+
+            <p class="finance-subtitulo">
+                Defina um limite mensal para suas despesas.
+            </p>
+
+            {% if request.query_params.get("erro") == "duplicado" %}
+
+                <div class="finance-alerta" role="alert">
+                    Já existe um orçamento para essa categoria e período.
+                </div>
+
+            {% endif %}
+
+            <form action="/orcamentos/cadastrar" method="post">
+
+                <div class="grade-campos">
+
+                    <div class="campo-finance">
+                        <label for="categoria">Categoria</label>
+
+                        <select id="categoria" name="categoria_id" required>
+
+                            {% for categoria in categorias %}
+
+                                <option value="{{ categoria.id }}">
+                                    {{ categoria.nome }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="campo-finance">
+                        <label for="valor">Valor limite (R$)</label>
+
+                        <input type="number" id="valor" name="valor"
+                               placeholder="0,00"
+                               min="0.01" step="0.01" required>
+                    </div>
+
+                    <div class="campo-finance">
+                        <label for="mes">Mês</label>
+
+                        <select id="mes" name="mes" required>
+
+                            {% set meses = [
+                                "Janeiro", "Fevereiro", "Março",
+                                "Abril", "Maio", "Junho",
+                                "Julho", "Agosto", "Setembro",
+                                "Outubro", "Novembro", "Dezembro"
+                            ] %}
+
+                            {% for mes in meses %}
+
+                                <option value="{{ loop.index }}"
+                                    {% if loop.index == hoje.month %}
+                                        selected
+                                    {% endif %}>
+                                    {{ mes }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="campo-finance">
+                        <label for="ano">Ano</label>
+
+                        <input type="number" id="ano" name="ano"
+                               min="1900" max="9999"
+                               value="{{ hoje.year }}" required>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="finance-btn-principal">
+                    + Cadastrar orçamento
+                </button>
+
+            </form>
+
+        </section>
+
+        <h2 class="titulo-lista-orcamentos">
+            Orçamentos cadastrados
+        </h2>
+
+        <div class="lista-orcamentos">
+
+            {% for o in orcamentos %}
+
+                <article class="painel-branco finance-orcamento">
+
+                    <div class="orcamento-cabecalho">
+
+                        <div class="orcamento-icone">R$</div>
+
+                        <div>
+                            <h3>{{ o.categoria }}</h3>
+                            <p>{{ meses[o.mes - 1] }} de {{ o.ano }}</p>
+                        </div>
+
+                    </div>
+
+                    <div class="orcamento-valores">
+
+                        <div>
+                            <span>Limite</span>
+                            <strong>
+                                R$ {{ "%.2f"|format(o.valor) }}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Gasto</span>
+                            <strong class="finance-vermelho">
+                                R$ {{ "%.2f"|format(o.gasto) }}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Restante</span>
+
+                            <strong class="{% if o.restante < 0 %}finance-vermelho{% else %}finance-verde{% endif %}">
+                                R$ {{ "%.2f"|format(o.restante) }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <div class="progresso-cabecalho">
+                        <span>Limite utilizado</span>
+                        <strong>
+                            {{ "%.1f"|format(o.percentual) }}%
+                        </strong>
+                    </div>
+
+                    <progress
+                        class="finance-progresso {% if o.percentual >= 100 %}progresso-vermelho{% elif o.percentual >= 80 %}progresso-amarelo{% else %}progresso-verde{% endif %}"
+                        value="{{ [o.percentual, 100]|min }}"
+                        max="100"
+                        aria-label="Limite utilizado">
+                    </progress>
+
+                    {% if o.percentual > 100 %}
+
+                        <p class="finance-status status-vermelho">
+                            Orçamento ultrapassado!
+                        </p>
+
+                    {% elif o.percentual == 100 %}
+
+                        <p class="finance-status status-vermelho">
+                            Limite atingido!
+                        </p>
+
+                    {% elif o.percentual >= 80 %}
+
+                        <p class="finance-status status-amarelo">
+                            Atenção! Próximo do limite.
+                        </p>
+
+                    {% else %}
+
+                        <p class="finance-status status-verde">
+                            Dentro do orçamento.
+                        </p>
+
+                    {% endif %}
+
+                    <div class="orcamento-acoes">
+
+                        <form action="/orcamentos/editar/{{ o.id }}"
+                              method="post"
+                              class="finance-form-atualizar">
+
+                            <input type="number" name="valor"
+                                   min="0.01" step="0.01"
+                                   value="{{ o.valor }}"
+                                   aria-label="Novo valor limite"
+                                   required>
+
+                            <button type="submit" class="finance-btn-secundario">
+                                Atualizar limite
+                            </button>
+
+                        </form>
+
+                        <form action="/orcamentos/excluir/{{ o.id }}"
+                              method="post"
+                              onsubmit="return confirm('Excluir orçamento?')">
+
+                            <button type="submit" class="finance-btn-excluir">
+                                Excluir
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </article>
+
+            {% else %}
+
+                <div class="painel-branco finance-vazio">
+                    <h3>Nenhum orçamento cadastrado</h3>
+                    <p>Cadastre seu primeiro orçamento para começar a planejar seus gastos.</p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <a href="/" class="finance-link-voltar">
+            ← Voltar ao painel principal
+        </a>
+
+    </div>
+
+</body>
+</html>

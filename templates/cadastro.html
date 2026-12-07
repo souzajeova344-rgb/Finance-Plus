@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance+ | Cadastro</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+</head>
+
+<body class="cadastro-page">
+
+    <main class="cadastro-container">
+
+        <div class="brand cadastro-brand">
+
+            <div class="brand-icon">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+
+            <h1>Finance+</h1>
+
+        </div>
+
+        <h2 class="auth-title">Crie sua conta</h2>
+
+        <p class="auth-subtitle">
+            Comece a organizar suas finanças hoje mesmo.
+        </p>
+
+        <div class="auth-card cadastro-card">
+
+            <form action="/cadastro" method="post">
+
+                <label for="nome">Nome completo</label>
+
+                <input
+                    type="text"
+                    id="nome"
+                    name="nome"
+                    placeholder="Digite seu nome"
+                    value="{{ nome | default('') }}"
+                    autocomplete="name"
+                    required
+                >
+
+                <label for="email">E-mail</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Digite seu e-mail"
+                    value="{{ email | default('') }}"
+                    autocomplete="email"
+                    required
+                >
+
+                <label for="senha">Senha</label>
+
+                <input
+                    type="password"
+                    id="senha"
+                    name="senha"
+                    placeholder="Mínimo de 8 caracteres"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required
+                >
+
+                <label for="confirmar_senha">
+                    Confirmar senha
+                </label>
+
+                <input
+                    type="password"
+                    id="confirmar_senha"
+                    name="confirmar_senha"
+                    placeholder="Digite sua senha novamente"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required
+                >
+
+                {% if erro %}
+                    <div class="erro" role="alert">
+                        {{ erro }}
+                    </div>
+                {% endif %}
+
+                <button type="submit" class="btn-login">
+                    Criar conta
+                </button>
+
+            </form>
+
+            <div class="auth-divider">
+                <span>ou</span>
+            </div>
+
+            <p class="auth-footer">
+                Já possui uma conta?
+                <a href="/login">Entrar</a>
+            </p>
+
+        </div>
+
+    </main>
+
+</body>
+</html>
