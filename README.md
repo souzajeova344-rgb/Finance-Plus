@@ -40,7 +40,14 @@ organizado e intuitivo.
 - Gerenciamento de categorias.
 - Definição de limites de gastos.
 - Dashboard financeiro.
-- Relatórios financeiros.
+- Resumo financeiro mensal e gráfico com filtro anual.
+- Categorias predefinidas e personalizadas.
+- Cadastro, edição e exclusão de categorias personalizadas e orçamentos.
+- Acompanhamento dos gastos e do saldo restante por orçamento mensal.
+- Relatórios com filtros por mês, ano, categoria e tipo.
+- Gráficos de despesas por categoria.
+- Exportação de relatórios em CSV.
+- Visualização e ocultação da senha na tela de login.
 
 ## 🛠️ Tecnologias utilizadas
 
@@ -54,9 +61,19 @@ organizado e intuitivo.
 | Jinja2 | Renderização de páginas HTML |
 | HTML5 | Estrutura das páginas |
 | CSS3 | Estilização da interface |
-| JavaScript | Interatividade |
+| JavaScript | Interatividade incorporada aos templates HTML |
+| Chart.js 4.4.9 | Gráficos financeiros |
+| Lucide 0.468.0 | Ícones da interface |
+| Pwdlib / Argon2 | Hash de senhas |
+| Starlette | Middleware de sessões |
+| ItsDangerous | Assinatura das sessões |
+| Python-Multipart | Processamento de formulários |
 | Uvicorn | Servidor da aplicação |
 | Git e GitHub | Controle de versão |
+
+JavaScript é utilizado diretamente nos arquivos HTML.
+Chart.js e Lucide são carregados por CDN e dependem
+de acesso à internet para funcionar.
 
 ## 📂 Estrutura do projeto
 
@@ -86,7 +103,7 @@ Finance-Plus/
 
 ### Pré-requisitos
 
-- Python 3.10 ou superior.
+- Python 3.10 ou superior (requisito de sintaxe; a compatibilidade das dependências pode variar).
 - Git.
 
 ### 1. Clone o repositório
@@ -129,6 +146,9 @@ $env:FINANCE_SECRET_KEY = (python -c "import secrets; print(secrets.token_hex(32
 A chave é utilizada na proteção das sessões dos usuários.
 Não compartilhe sua chave secreta.
 
+Execute este comando novamente ao abrir um novo terminal;
+uma nova chave invalida as sessões anteriores.
+
 ### 7. Execute o servidor
 
 ```powershell
@@ -151,14 +171,28 @@ durante a inicialização da aplicação.
 Por motivos de segurança e privacidade, o banco de dados
 local não é enviado ao GitHub.
 
+### Modelos de dados
+
+| Modelo | Finalidade |
+|--------|------------|
+| `Usuario` | Dados de identificação e hash da senha |
+| `Categoria` | Classificação das movimentações |
+| `Movimentacao` | Registro de receitas e despesas |
+| `Orcamento` | Limite mensal de gastos por usuário e categoria |
+
+O sistema cria oito categorias predefinidas na
+inicialização de um banco novo.
+
+Os orçamentos acompanham os gastos, sem bloquear
+o cadastro de despesas.
+
 ## 🔒 Segurança
 
 O Finance+ utiliza mecanismos de segurança como:
 
-- Armazenamento de senhas por hash.
-
+- Armazenamento de senhas por hash Argon2.
 - Autenticação de usuários.
-- Controle de sessões.
+- Sessões assinadas com duração configurada de uma hora.
 - Separação das informações financeiras por usuário.
 - Utilização de variável de ambiente para a chave secreta.
 
@@ -180,7 +214,13 @@ GitHub: [souzajeova344-rgb](https://github.com/souzajeova344-rgb)
 
 ## 📌 Status do projeto
 
-Projeto acadêmico em desenvolvimento.
+Projeto acadêmico em desenvolvimento, destinado à
+execução local.
+
+As dependências não possuem versões fixadas no
+requirements.txt.
+
+Não se trata de uma aplicação auditada para produção.
 
 ---
 
