@@ -185,6 +185,22 @@ Abra o navegador e acesse:
 
 http://127.0.0.1:8000
 
+
+## 📐 Diagrama de classes
+
+O diagrama de classes representa a estrutura dos modelos
+de dados do Finance+, apresentando seus atributos,
+tipos de dados, relacionamentos e cardinalidades.
+
+![Diagrama de classes](docs/diagrama-classes.png)
+
+**Legenda dos relacionamentos:**
+
+- 1: um registro.
+- N: zero ou vários registros.
+- 0..1: relacionamento opcional.
+
+
 ## 🗄️ Banco de dados
 
 O sistema utiliza SQLite para armazenar as informações.
