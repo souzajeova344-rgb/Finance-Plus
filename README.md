@@ -49,6 +49,30 @@ organizado e intuitivo.
 - Exportação de relatórios em CSV.
 - Visualização e ocultação da senha na tela de login.
 
+
+## 📸 Interface do sistema
+
+### Tela de login
+
+Interface de autenticação dos usuários.
+
+![Tela de login](screenshots/login.png)
+
+### Dashboard financeiro
+
+Visão geral do saldo, receitas, despesas e gráficos financeiros.
+
+![Dashboard financeiro](screenshots/dashboard.png)
+
+### Movimentações financeiras
+
+Gerenciamento de receitas e despesas, permitindo cadastrar, editar e excluir movimentações.
+
+![Movimentações financeiras](screenshots/movimentacoes.png)
+
+---
+
+
 ## 🛠️ Tecnologias utilizadas
 
 | Tecnologia | Finalidade |
