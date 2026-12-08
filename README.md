@@ -156,6 +156,7 @@ local não é enviado ao GitHub.
 O Finance+ utiliza mecanismos de segurança como:
 
 - Armazenamento de senhas por hash.
+
 - Autenticação de usuários.
 - Controle de sessões.
 - Separação das informações financeiras por usuário.
@@ -173,7 +174,7 @@ O Finance+ utiliza mecanismos de segurança como:
 
 ## 👨‍💻 Desenvolvedor
 
-**Jeová**
+**Jeová de Souza Santana**
 
 GitHub: [souzajeova344-rgb](https://github.com/souzajeova344-rgb)
 
