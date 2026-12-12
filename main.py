@@ -32,9 +32,8 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
 
-# ==========================================
-# INICIALIZAÇÃO DO SISTEMA
-# ==========================================
+
+#inicializaçao do sistema
 
 @app.on_event("startup")
 def iniciar():
@@ -87,9 +86,7 @@ def iniciar():
             sessao.commit()
 
 
-# ==========================================
-# FUNÇÕES AUXILIARES
-# ==========================================
+#funcoes auxiliares
 
 def usuario_atual(request, sessao):
     usuario_id = request.session.get("usuario_id")
@@ -129,9 +126,7 @@ def validar_categoria(sessao, categoria_id, usuario_id):
         )
 
 
-# ==========================================
-# PÁGINA PRINCIPAL - DASHBOARD
-# ==========================================
+#Pagina principal(dashboard)
 
 @app.get("/", response_class=HTMLResponse)
 def inicio(
@@ -156,7 +151,7 @@ def inicio(
         c.id: c.nome for c in categorias
     }
 
-    # Totais gerais
+    #Totais gerais
 
     receitas = sum(
         m.valor for m in movimentacoes
@@ -170,7 +165,7 @@ def inicio(
 
     saldo = receitas - despesas
 
-    # Dados do resumo mensal
+    #resumo mensal
 
     hoje = date.today()
 
@@ -205,9 +200,8 @@ def inicio(
 
     mes_atual = meses_completos[hoje.month - 1]
 
-    # ==========================================
-    # FILTRO ANUAL DO GRÁFICO FINANCEIRO
-    # ==========================================
+ 
+    # Filtro anual do grafico financeiro
 
     anos_disponiveis = sorted(
         {hoje.year} | {m.data.year for m in movimentacoes},
@@ -233,14 +227,14 @@ def inicio(
             elif m.tipo == "despesa":
                 grafico_despesas[indice] += m.valor
 
-    # Totais do ano selecionado
+    #Totais do ano selecionado
 
     receitas_ano = sum(grafico_receitas)
     despesas_ano = sum(grafico_despesas)
     saldo_ano = receitas_ano - despesas_ano
 
-    # Ordenar movimentações da mais recente
-    # para a mais antiga
+    
+    #Ordenar movimentações da mais recente para a mais antiga
 
     movimentacoes.sort(
         key=lambda m: (m.data, m.id),
@@ -275,9 +269,9 @@ def inicio(
     )
 
 
-# ==========================================
-# MOVIMENTAÇÕES
-# ==========================================
+
+#Movimentaçoes
+
 
 @app.post("/cadastrar")
 def cadastrar(
@@ -421,9 +415,9 @@ def excluir(
     return RedirectResponse("/", status_code=303)
 
 
-# ==========================================
-# CADASTRO DE USUÁRIOS
-# ==========================================
+
+#Cadastrar user
+
 
 @app.get("/cadastro", response_class=HTMLResponse)
 def abrir_cadastro(request: Request):
@@ -501,9 +495,9 @@ def cadastrar_usuario(
     return RedirectResponse("/login", status_code=303)
 
 
-# ==========================================
-# LOGIN E LOGOUT
-# ==========================================
+
+#Login
+
 
 @app.get("/login", response_class=HTMLResponse)
 def abrir_login(request: Request):
@@ -552,9 +546,9 @@ def logout(request: Request):
     return RedirectResponse("/login", status_code=303)
 
 
-# ==========================================
-# CATEGORIAS
-# ==========================================
+
+#Categorias
+
 
 @app.get("/categorias", response_class=HTMLResponse)
 def abrir_categorias(
@@ -713,9 +707,9 @@ def excluir_categoria(
     return RedirectResponse("/categorias", status_code=303)
 
 
-# ==========================================
-# ORÇAMENTOS
-# ==========================================
+
+#Orçamentos
+
 
 @app.get("/orcamentos", response_class=HTMLResponse)
 def abrir_orcamentos(
@@ -896,9 +890,9 @@ def excluir_orcamento(
     )
 
 
-# ==========================================
-# RELATÓRIOS FINANCEIROS
-# ==========================================
+
+#Relatorios Finan
+
 
 def filtrar_movimentacoes(
     sessao, usuario_id, mes, ano, categoria_id, tipo
@@ -983,7 +977,7 @@ def abrir_relatorios(
 
     saldo = receitas - despesas
 
-    # Agrupar despesas por categoria
+    #Agrupar despesas por categoria
 
     gastos_categorias = {}
 
@@ -1032,9 +1026,9 @@ def abrir_relatorios(
     )
 
 
-# ==========================================
-# EXPORTAÇÃO DO RELATÓRIO EM CSV
-# ==========================================
+
+#Exportar relatoria em CSV
+
 
 @app.get("/relatorios/exportar")
 def exportar_relatorio(
@@ -1084,8 +1078,8 @@ def exportar_relatorio(
         "Valor (R$)"
     ])
 
-    # Evitar que textos sejam interpretados
-    # como fórmulas pelo Excel.
+    
+    #Evitar que textos sejam interpretados como fórmulas pelo Excel.
 
     def texto_seguro(texto):
         texto = str(texto)
